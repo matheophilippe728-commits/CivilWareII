@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivilWar – Prototype</title>
+
+<style>
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+  background: #0e0e0e;
+  color: #eaeaea;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 1.4em;
+}
+
+.panel {
+  background: #1a1a1a;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-size: 0.8em;
+}
+
+.resources span {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.option {
+  background: #222;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.option b {
+  display: block;
+  font-size: 0.85em;
+  margin-bottom: 2px;
+}
+
+.option small {
+  display: block;
+  font-size: 0.7em;
+  color: #bbb;
+}
+
+.risk {
+  margin-top: 4px;
+  font-size: 0.65em;
+  color: #ff6b6b;
+}
+
+button {
+  margin-top: 6px;
+  width: 100%;
+  padding: 6px;
+  background: #3a6df0;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 0.75em;
+}
+
+.history {
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.7em;
+}
+</style>
+</head>
+
+<body>
+
+<h1>CivilWar</h1>
+
+<div class="panel resources" id="resources"></div>
+
+<div class="panel">
+  <div class="option">
+    <b>Renforcer la garde</b>
+    <small>Augmenter la sécurité des camps et des routes.</small>
+    <div class="risk">Risque : fatigue, coût humain</div>
+    <button onclick="play('garde')">Agir</button>
+  </div>
+
+  <div class="option">
+    <b>Envoyer des éclaireurs</b>
+    <small>Observer les clans voisins et repérer les menaces.</small>
+    <div class="risk">Risque : perte ou capture</div>
+    <button onclick="play('eclaireur')">Agir</button>
+  </div>
+
+  <div class="option">
+    <b>Conseil fédéral</b>
+    <small>Stabiliser la civilisation et écouter le peuple.</small>
+    <div class="risk">Risque : tensions internes</div>
+    <button onclick="play('conseil')">Agir</button>
+  </div>
+
+  <div class="option">
+    <b>Observation silencieuse</b>
+    <small>Accumuler sans agir, laisser le monde évoluer.</small>
+    <div class="risk">Risque : événements imprévus</div>
+    <button onclick="play('silence')">Agir</button>
+  </div>
+</div>
+
+<div class="panel history" id="history">
+  <b>Chronique :</b><br>
+</div>
+
+<script>
+let state = {
+  population: 1200,
+  nourriture: 1000,
+  défense: 500,
+  influence: 100,
+  tour: 1
+};
+
+if (localStorage.civilwar) {
+  state = JSON.parse(localStorage.civilwar);
+}
+
+function update() {
+  document.getElementById("resources").innerHTML =
+    `<span>👥 ${state.population}</span>
+     <span>🌾 ${state.nourriture}</span>
+     <span>🛡️ ${state.défense}</span>
+     <span>⚖️ ${state.influence}</span>
+     <span>⏳ Tour ${state.tour}</span>`;
+}
+
+function log(txt) {
+  const h = document.getElementById("history");
+  h.innerHTML += txt + "<br>";
+  h.scrollTop = h.scrollHeight;
+}
+
+function play(action) {
+  let success = Math.random() > 0.3;
+  let event = "";
+
+  if (action === "garde") {
+    state.défense += success ? 30 : 10;
+    state.nourriture -= 20;
+    event = success ? "La garde impose l’ordre." : "La garde s’épuise.";
+  }
+
+  if (action === "eclaireur") {
+    state.influence += success ? 15 : 5;
+    state.population -= success ? 0 : 10;
+    event = success ? "Les éclaireurs rapportent des infos." : "Des éclaireurs disparaissent.";
+  }
+
+  if (action === "conseil") {
+    state.influence += success ? 20 : 8;
+    event = success ? "Le peuple se sent écouté." : "Des tensions émergent.";
+  }
+
+  if (action === "silence") {
+    event = "Le monde bouge dans l’ombre…";
+  }
+
+  if (Math.random() < 0.25) {
+    const shocks = [
+      "⚠️ Une maladie frappe un camp.",
+      "🔥 Un incendie ravage des réserves.",
+      "⚔️ Un clan voisin s’agite.",
+      "🌊 Une crue imprévue perturbe les récoltes."
+    ];
+    event += " " + shocks[Math.floor(Math.random() * shocks.length)];
+  }
+
+  state.tour++;
+  log("Tour " + state.tour + " — " + event);
+  update();
+  localStorage.civilwar = JSON.stringify(state);
+}
+
+update();
+</script>
+
+</body>
+</html>
